@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aria — Your AI Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0E0E14;
+    --ink2: #3A3848;
+    --ink3: #8B89A8;
+    --cream: #F6F4EE;
+    --cream2: #EDEAE0;
+    --cream3: #E2DED2;
+    --violet: #5B4AE8;
+    --violet2: #7B6CF0;
+    --violet3: #C5BEFF;
+    --teal: #1A9E87;
+    --teal2: #D1F5EE;
+    --amber: #C97A1A;
+    --amber2: #FFF0D6;
+    --red: #C94040;
+    --red2: #FFE8E8;
+    --green: #1A9A5C;
+    --green2: #D8F5E8;
+    --r: 14px;
+    --rsm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-lg: 0 2px 8px rgba(0,0,0,0.08), 0 12px 40px rgba(0,0,0,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: var(--ink);
+    display: flex; flex-direction: column;
+    padding: 0 0 20px;
+    transition: transform 0.3s ease;
+  }
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+  /* ── SIDEBAR ── */
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+    margin-bottom: 8px;
+  }
+  .logo-mark {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: #fff;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--violet2); }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; font-weight: 300; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 24px;
+    font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-radius: 0;
+    transition: color 0.15s, background 0.15s;
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-item:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+  .nav-item.active { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.6; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-section { font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 0.8px; padding: 16px 24px 6px; font-weight: 500; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 24px 0;
+    border-top: 0.5px solid rgba(255,255,255,0.08);
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0;
+  }
+  .av {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--violet);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: #fff; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; color: rgba(255,255,255,0.7); }
+  .user-plan { font-size: 10px; color: rgba(255,255,255,0.3); }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    height: 58px; flex-shrink: 0;
+    background: var(--cream);
+    border-bottom: 0.5px solid var(--cream3);
+    display: flex; align-items: center;
+    padding: 0 32px;
+    gap: 12px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px; color: var(--ink);
+    flex: 1;
+  }
+  .topbar-sub { font-size: 12px; color: var(--ink3); margin-top: 1px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+  }
+  .pill-v { background: rgba(91,74,232,0.1); color: var(--violet); }
+  .pill-t { background: var(--teal2); color: var(--teal); }
+  .pill-a { background: var(--amber2); color: var(--amber); }
+  .pill-r { background: var(--red2); color: var(--red); }
+  .pill-g { background: var(--green2); color: var(--green); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 28px 32px 40px; flex: 1; }
+  .screen.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: #fff;
+    border: 0.5px solid var(--cream3);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-sm {
+    background: #fff;
+    border: 0.5px solid var(--cream3);
+    border-radius: var(--rsm);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .metric-card {
+    background: #fff; border: 0.5px solid var(--cream3);
+    border-radius: var(--rsm); padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .metric-val { font-family: 'Instrument Serif', serif; font-size: 28px; color: var(--ink); }
+  .metric-label { font-size: 11px; color: var(--ink3); margin-top: 3px; font-weight: 400; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 20px; border-radius: 10px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--violet); color: #fff; }
+  .btn-primary:hover { background: var(--violet2); }
+  .btn-secondary { background: var(--cream2); color: var(--ink2); border: 0.5px solid var(--cream3); }
+  .btn-secondary:hover { background: var(--cream3); }
+  .btn-ghost { background: transparent; color: var(--violet); border: 1px solid var(--violet3); }
+  .btn-ghost:hover { background: rgba(91,74,232,0.06); }
+  .btn-full { width: 100%; }
+
+  /* ── PROGRESS ── */
+  .pbar-track { height: 5px; background: var(--cream2); border-radius: 3px; overflow: hidden; }
+  .pbar-fill { height: 100%; border-radius: 3px; background: var(--violet); transition: width 0.4s ease; }
+
+  /* ── CHAT ── */
+  .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 58px); }
+  .chat-header {
+    padding: 16px 32px;
+    border-bottom: 0.5px solid var(--cream3);
+    display: flex; align-items: center; gap: 12px;
+    background: #fff;
+  }
+  .aria-av {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 15px; color: #fff; flex-shrink: 0;
+  }
+  .chat-messages {
+    flex: 1; overflow-y: auto;
+    padding: 24px 32px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .msg { display: flex; gap: 10px; max-width: 680px; }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .bubble {
+    padding: 11px 15px; border-radius: 16px;
+    font-size: 14px; line-height: 1.6;
+    max-width: 520px;
+  }
+  .bubble-ai {
+    background: #fff; border: 0.5px solid var(--cream3);
+    color: var(--ink); border-bottom-left-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+  .bubble-user {
+    background: var(--ink); color: #fff;
+    border-bottom-right-radius: 3px;
+  }
+  .msg-av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+  .chat-input-area {
+    padding: 16px 32px 20px;
+    background: #fff; border-top: 0.5px solid var(--cream3);
+  }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .chat-input {
+    flex: 1; min-height: 44px; max-height: 120px;
+    background: var(--cream); border: 0.5px solid var(--cream3);
+    border-radius: 10px; padding: 11px 15px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--ink); outline: none; resize: none;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+  .chat-input:focus { border-color: var(--violet2); }
+  .send-btn {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--violet); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; flex-shrink: 0; transition: background 0.15s;
+  }
+  .send-btn:hover { background: var(--violet2); }
+  .quick-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 12px;
+    border: 0.5px solid var(--cream3); background: var(--cream);
+    color: var(--ink2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--violet3); color: var(--violet); background: rgba(91,74,232,0.05); }
+  .chip.sel { background: rgba(91,74,232,0.08); border-color: var(--violet); color: var(--violet); }
+
+  /* ── FRAMEWORK SELECTOR ── */
+  .fw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .fw-card {
+    background: #fff; border: 1.5px solid var(--cream3);
+    border-radius: var(--rsm); padding: 14px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .fw-card:hover { border-color: var(--violet3); }
+  .fw-card.sel { border-color: var(--violet); background: rgba(91,74,232,0.04); }
+  .fw-name { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+  .fw-desc { font-size: 11px; color: var(--ink3); line-height: 1.45; }
+
+  /* ── IDP ── */
+  .goal-card {
+    background: #fff; border: 0.5px solid var(--cream3);
+    border-radius: var(--r); padding: 18px 20px;
+    box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .goal-title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .goal-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .action-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 0.5px solid var(--cream2);
+  }
+  .action-item:last-child { border-bottom: none; }
+  .chkbox {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid var(--cream3); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; margin-top: 1px; transition: all 0.15s;
+    background: #fff;
+  }
+  .chkbox.done { background: var(--green); border-color: var(--green); }
+  .action-text { font-size: 13px; color: var(--ink2); flex: 1; }
+  .action-due { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+  /* ── ONBOARDING / LANDING ── */
+  .landing {
+    min-height: 100vh;
+    background: var(--ink);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 40px 20px;
+    text-align: center;
+  }
+  .landing-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 52px; color: #fff; margin-bottom: 8px;
+    letter-spacing: -1px;
+  }
+  .landing-logo span { color: var(--violet2); }
+  .landing-sub {
+    font-size: 16px; color: rgba(255,255,255,0.45);
+    max-width: 420px; margin: 0 auto 36px;
+    font-weight: 300; line-height: 1.7;
+  }
+  .landing-card {
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 32px;
+    max-width: 440px; width: 100%;
+    text-align: left;
+  }
+  .lc-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px; color: #fff; margin-bottom: 20px;
+  }
+  .form-label { font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 6px; font-weight: 500; }
+  .form-input {
+    width: 100%; background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 11px 14px;
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; outline: none; margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--violet2); }
+  .form-select {
+    width: 100%; background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 11px 14px;
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; outline: none; margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .form-select option { background: var(--ink); color: #fff; }
+  .onb-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .onb-opt {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 12px 16px;
+    color: rgba(255,255,255,0.7); font-size: 14px;
+    cursor: pointer; transition: all 0.15s; text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .onb-opt:hover { border-color: var(--violet2); color: #fff; }
+  .onb-opt.sel { border-color: var(--violet2); background: rgba(91,74,232,0.2); color: #fff; }
+  .em-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .em-opt {
+    padding: 8px 16px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.55); font-size: 13px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; background: transparent;
+  }
+  .em-opt:hover { border-color: var(--violet2); color: #fff; }
+  .em-opt.sel { border-color: var(--violet2); background: rgba(91,74,232,0.2); color: #fff; }
+
+  /* ── STEPS ── */
+  .step-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 24px; }
+  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .step-dot.active { background: var(--violet2); width: 20px; border-radius: 3px; }
+
+  /* ── TYPING ── */
+  .typing { display: flex; gap: 4px; padding: 12px 16px; align-items: center; }
+  .typing-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ink3); animation: bounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+  /* ── FEEDBACK BANNER ── */
+  .feedback-banner {
+    background: var(--ink); border-radius: var(--r);
+    padding: 20px 24px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .fb-text { flex: 1; }
+  .fb-title { font-family: 'Instrument Serif', serif; font-size: 16px; color: #fff; margin-bottom: 3px; }
+  .fb-sub { font-size: 12px; color: rgba(255,255,255,0.45); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: #fff; padding: 12px 20px;
+    border-radius: 10px; font-size: 13px;
+    transition: transform 0.3s ease; z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── MOBILE NAV ── */
+  .mobile-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--ink); border-top: 0.5px solid rgba(255,255,255,0.08);
+    padding: 10px 0 20px; z-index: 50;
+    justify-content: space-around;
+  }
+  .mn-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    color: rgba(255,255,255,0.35); cursor: pointer;
+    padding: 4px 16px; border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+  }
+  .mn-item.active { color: var(--violet2); }
+  .mn-item svg { width: 20px; height: 20px; }
+  .mn-label { font-size: 10px; font-weight: 500; }
+
+  @media (max-width: 720px) {
+    .sidebar { display: none; }
+    .mobile-nav { display: flex; }
+    .screen { padding: 20px 16px 100px; }
+    .chat-messages { padding: 16px; }
+    .chat-input-area { padding: 12px 16px 16px; }
+    .chat-header { padding: 12px 16px; }
+    .topbar { padding: 0 16px; }
+    .grid2, .grid3 { grid-template-columns: 1fr 1fr; }
+    .fw-grid { grid-template-columns: 1fr; }
+  }
+
+  .section-label {
+    font-size: 10px; font-weight: 500; color: var(--ink3);
+    letter-spacing: 0.7px; margin-bottom: 12px;
+  }
+  .divider { height: 0.5px; background: var(--cream2); margin: 20px 0; }
+  .text-serif { font-family: 'Instrument Serif', serif; }
+  .fade-in { animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- LANDING / ONBOARDING -->
+<div id="landing" class="landing">
+  <!-- Step 1: Welcome -->
+  <div id="step-1">
+    <div class="landing-logo">Aria<span>.</span></div>
+    <p class="landing-sub">Your AI coach — built on every major coaching framework, adapting to you in real time.</p>
+    <div class="landing-card fade-in">
+      <div class="lc-title">Let's get you started</div>
+      <div class="form-label">YOUR NAME</div>
+      <input class="form-input" id="user-name" placeholder="e.g. Priya" type="text">
+      <div class="form-label">YOUR CURRENT ROLE</div>
+      <input class="form-input" id="user-role" placeholder="e.g. Product Manager at Infosys" type="text">
+      <div class="form-label">WHAT DO YOU WANT TO WORK ON?</div>
+      <div class="onb-opts" id="use-case-opts">
+        <button class="onb-opt" onclick="pickOpt(this,'uc')">🎯 Executive & leadership development</button>
+        <button class="onb-opt" onclick="pickOpt(this,'uc')">📈 Career growth & transitions</button>
+        <button class="onb-opt" onclick="pickOpt(this,'uc')">🌱 Personal goals & life coaching</button>
+        <button class="onb-opt" onclick="pickOpt(this,'uc')">✦ All of the above</button>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="goStep(2)" style="margin-top:4px;">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Style -->
+  <div id="step-2" style="display:none;max-width:440px;width:100%;">
+    <div class="step-dots">
+      <div class="step-dot"></div><div class="step-dot active"></div><div class="step-dot"></div>
+    </div>
+    <div class="landing-card fade-in">
+      <div class="lc-title">How do you like to be coached?</div>
+      <p style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:18px;">Aria will use this to pick your default framework. You can always switch mid-session.</p>
+      <div class="onb-opts" id="style-opts">
+        <button class="onb-opt" onclick="pickOpt(this,'st')">🧭 Structured — clear steps, concrete actions (GROW)</button>
+        <button class="onb-opt" onclick="pickOpt(this,'st')">💡 Strengths-led — build on what's already working (OSKAR)</button>
+        <button class="onb-opt" onclick="pickOpt(this,'st')">🧠 Belief-focused — tackle what holds me back (CBC)</button>
+        <button class="onb-opt" onclick="pickOpt(this,'st')">🌊 Holistic — the whole person, not just the problem (Co-Active)</button>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="goStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: First goal -->
+  <div id="step-3" style="display:none;max-width:440px;width:100%;">
+    <div class="step-dots">
+      <div class="step-dot"></div><div class="step-dot"></div><div class="step-dot active"></div>
+    </div>
+    <div class="landing-card fade-in">
+      <div class="lc-title">What's one thing you want to change or achieve?</div>
+      <p style="font-size:13px;color:rgba(255,255,255,.4);margin-bottom:16px;">This becomes your first IDP goal. Be honest — Aria only works as well as you do.</p>
+      <div class="form-label">YOUR GOAL</div>
+      <input class="form-input" id="first-goal" placeholder="e.g. Build confidence speaking in executive meetings" type="text">
+      <div class="form-label">WHY DOES THIS MATTER TO YOU?</div>
+      <textarea class="form-input" id="first-why" placeholder="e.g. I've been passed over twice for promotion and I think my visibility is the problem..." style="height:80px;resize:none;"></textarea>
+      <button class="btn btn-primary btn-full" onclick="launchApp()">Start coaching with Aria →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until onboarding complete) -->
+<div id="app-shell" class="app" style="display:none;">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-mark"><div class="logo-dot"></div> Aria</div>
+      <div class="logo-sub">AI Coaching Platform · Beta</div>
+    </div>
+
+    <div class="nav-section">COACHING</div>
+    <button class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M2.5 8L10 2l7.5 6V18h-5v-5H7.5V18h-5V8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Home
+    </button>
+    <button class="nav-item" id="nav-coach" onclick="showScreen('coach')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M3 3h14c1.1 0 2 .9 2 2v9a2 2 0 01-2 2h-6l-5 3v-3H3a2 2 0 01-2-2V5c0-1.1.9-2 2-2Z" stroke="currentColor" stroke-width="1.3"/></svg>
+      Talk to Aria
+    </button>
+    <button class="nav-item" id="nav-idp" onclick="showScreen('idp')">
+      <svg fill="none" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.3"/><path d="M6 10l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      My IDP
+    </button>
+    <button class="nav-item" id="nav-progress" onclick="showScreen('progress')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M2 15l4-6 4 3 4-7 4 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Progress
+    </button>
+
+    <div class="nav-section" style="margin-top:8px;">SETTINGS</div>
+    <button class="nav-item" id="nav-feedback" onclick="showScreen('feedback')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 5v4m0 3v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Give feedback
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="av" id="sb-av">P</div>
+        <div>
+          <div class="user-name" id="sb-name">Priya</div>
+          <div class="user-plan">Beta tester · Free</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+
+    <!-- HOME SCREEN -->
+    <div id="screen-home" class="screen active">
+      <div class="topbar" style="position:static;margin:-28px -32px 24px;padding:0 32px;">
+        <div>
+          <div class="topbar-title" id="home-greeting">Good morning, Priya</div>
+          <div class="topbar-sub">Week 1 of your coaching journey</div>
+        </div>
+        <div class="pill pill-v">Beta</div>
+      </div>
+
+      <div class="feedback-banner fade-in">
+        <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Instrument Serif',serif;font-size:18px;color:#fff;">✦</div>
+        <div class="fb-text">
+          <div class="fb-title">Today's nudge from Aria</div>
+          <div class="fb-sub" id="home-nudge">You haven't started your first session yet. Let's begin — even 10 minutes can shift your thinking.</div>
+        </div>
+        <button class="btn btn-primary" onclick="showScreen('coach')" style="flex-shrink:0;">Start session →</button>
+      </div>
+
+      <div class="grid3 fade-in">
+        <div class="metric-card"><div class="metric-val" id="m-sessions">0</div><div class="metric-label">Sessions completed</div></div>
+        <div class="metric-card"><div class="metric-val" id="m-actions">0</div><div class="metric-label">Actions done</div></div>
+        <div class="metric-card"><div class="metric-val" id="m-streak">0</div><div class="metric-label">Day streak</div></div>
+      </div>
+
+      <div class="section-label">YOUR GOALS</div>
+      <div id="home-goals">
+        <!-- populated by JS -->
+      </div>
+      <button class="btn btn-ghost" onclick="showScreen('idp')" style="margin-top:4px;">View full IDP →</button>
+    </div>
+
+    <!-- COACH SCREEN -->
+    <div id="screen-coach" class="screen" style="padding:0;">
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <div class="aria-av">A</div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:500;">Aria</div>
+            <div style="font-size:11px;color:var(--ink3);">● Active</div>
+          </div>
+          <div id="active-fw-badge" class="pill pill-v" style="cursor:pointer;" onclick="showScreen('framework')">GROW ↓</div>
+          <button class="btn btn-secondary" style="font-size:12px;padding:7px 14px;" onclick="showScreen('framework')">Change framework</button>
+        </div>
+
+        <div style="padding:10px 32px;border-bottom:0.5px solid var(--cream3);background:#fff;">
+          <div style="font-size:11px;color:var(--ink3);margin-bottom:8px;font-weight:500;">HOW ARE YOU FEELING RIGHT NOW?</div>
+          <div class="em-opts" id="em-opts">
+            <button class="em-opt" onclick="pickEm(this,'Drained')">Drained</button>
+            <button class="em-opt" onclick="pickEm(this,'Okay')">Okay</button>
+            <button class="em-opt" onclick="pickEm(this,'Focused')">Focused</button>
+            <button class="em-opt" onclick="pickEm(this,'Energised')">Energised</button>
+            <button class="em-opt" onclick="pickEm(this,'Anxious')">Anxious</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <!-- messages injected here -->
+        </div>
+
+        <div class="chat-input-area">
+          <div class="quick-chips" id="quick-chips">
+            <div class="chip" onclick="useChip(this)">Set my goal for today</div>
+            <div class="chip" onclick="useChip(this)">What's holding me back?</div>
+            <div class="chip" onclick="useChip(this)">Explore my options</div>
+            <div class="chip" onclick="useChip(this)">Help me make a decision</div>
+            <div class="chip" onclick="useChip(this)">Create an action plan</div>
+          </div>
+          <div class="input-row">
+            <textarea class="chat-input" id="chat-input" placeholder="Reply to Aria..." rows="1" onkeydown="handleKey(event)"></textarea>
+            <button class="send-btn" onclick="sendMessage()">
+              <svg width="18" height="18" fill="none" viewBox="0 0 18 18"><path d="M2 9h14M9 3l6 6-6 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRAMEWORK SCREEN -->
+    <div id="screen-framework" class="screen">
+      <div class="topbar" style="position:static;margin:-28px -32px 24px;padding:0 32px;">
+        <button onclick="showScreen('coach')" style="background:none;border:none;cursor:pointer;color:var(--ink3);font-size:20px;margin-right:8px;">←</button>
+        <div><div class="topbar-title">Coaching frameworks</div><div class="topbar-sub">Choose Aria's approach</div></div>
+      </div>
+
+      <div class="card fade-in" style="background:rgba(91,74,232,0.04);border-color:var(--violet3);">
+        <div style="font-size:13px;font-weight:500;color:var(--violet);margin-bottom:4px;">✦ Aria also adapts automatically</div>
+        <div style="font-size:13px;color:var(--ink2);line-height:1.6;">If you check in as <strong>Drained</strong> or <strong>Anxious</strong>, Aria will shift to CBC or Co-Active coaching. If you're <strong>Focused</strong>, she stays with your chosen framework below.</div>
+      </div>
+
+      <div class="fw-grid" id="fw-grid">
+        <div class="fw-card sel" onclick="pickFW(this,'GROW')" data-fw="GROW">
+          <div class="fw-name">GROW</div>
+          <div class="fw-desc">Goal · Reality · Options · Will — structured, action-oriented coaching</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'CLEAR')" data-fw="CLEAR">
+          <div class="fw-name">CLEAR</div>
+          <div class="fw-desc">Contract · Listen · Explore · Action · Review — leadership coaching</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'OSKAR')" data-fw="OSKAR">
+          <div class="fw-name">OSKAR</div>
+          <div class="fw-desc">Outcome · Scaling · Know-how · Affirm · Review — strengths-focused</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'Co-Active')" data-fw="Co-Active">
+          <div class="fw-name">Co-Active</div>
+          <div class="fw-desc">Whole-person coaching across being and doing</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'Solution-Focused')" data-fw="Solution-Focused">
+          <div class="fw-name">Solution-Focused</div>
+          <div class="fw-desc">What's already working — rapid behaviour change</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'CBC')" data-fw="CBC">
+          <div class="fw-name">CBC</div>
+          <div class="fw-desc">Cognitive Behavioural — reframe limiting beliefs and inner critic</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'Strengths-Based')" data-fw="Strengths-Based">
+          <div class="fw-name">Strengths-Based</div>
+          <div class="fw-desc">StrengthsFinder / VIA lens — motivation and burnout recovery</div>
+        </div>
+        <div class="fw-card" onclick="pickFW(this,'Narrative')" data-fw="Narrative">
+          <div class="fw-name">Narrative</div>
+          <div class="fw-desc">Re-author your story — career pivots and identity transitions</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="showScreen('coach')" style="margin-top:4px;">Use this framework →</button>
+    </div>
+
+    <!-- IDP SCREEN -->
+    <div id="screen-idp" class="screen">
+      <div class="topbar" style="position:static;margin:-28px -32px 24px;padding:0 32px;">
+        <div style="flex:1;"><div class="topbar-title">My IDP</div><div class="topbar-sub">Individual Development Plan · 2025</div></div>
+        <button class="btn btn-primary" onclick="showNewGoalForm()">+ Add goal</button>
+      </div>
+
+      <div class="grid3 fade-in" style="margin-bottom:20px;">
+        <div class="metric-card"><div class="metric-val" id="idp-total">1</div><div class="metric-label">Active goals</div></div>
+        <div class="metric-card"><div class="metric-val" id="idp-pct">0%</div><div class="metric-label">Avg progress</div></div>
+        <div class="metric-card"><div class="metric-val" id="idp-done">0</div><div class="metric-label">Actions done</div></div>
+      </div>
+
+      <!-- New goal form (hidden) -->
+      <div id="new-goal-form" class="card fade-in" style="display:none;border-color:var(--violet3);">
+        <div style="font-size:14px;font-weight:500;margin-bottom:14px;">New development goal</div>
+        <div class="form-label" style="color:var(--ink3);">GOAL TITLE</div>
+        <input type="text" id="ng-title" placeholder="e.g. Build executive presence in senior meetings" style="width:100%;background:var(--cream);border:0.5px solid var(--cream3);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:12px;color:var(--ink);">
+        <div class="form-label" style="color:var(--ink3);">FRAMEWORK</div>
+        <select id="ng-fw" style="width:100%;background:var(--cream);border:0.5px solid var(--cream3);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:12px;color:var(--ink);">
+          <option>GROW</option><option>OSKAR</option><option>CLEAR</option>
+          <option>Co-Active</option><option>CBC</option><option>Solution-Focused</option>
+          <option>Strengths-Based</option><option>Narrative</option>
+        </select>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button class="btn btn-primary" onclick="saveNewGoal()">Save goal</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('new-goal-form').style.display='none'">Cancel</button>
+        </div>
+      </div>
+
+      <div id="goals-list"></div>
+    </div>
+
+    <!-- PROGRESS SCREEN -->
+    <div id="screen-progress" class="screen">
+      <div class="topbar" style="position:static;margin:-28px -32px 24px;padding:0 32px;">
+        <div><div class="topbar-title">Progress</div><div class="topbar-sub">Your coaching journey so far</div></div>
+      </div>
+
+      <div class="grid3 fade-in">
+        <div class="metric-card"><div class="metric-val" id="p-sessions">0</div><div class="metric-label">Sessions</div></div>
+        <div class="metric-card"><div class="metric-val" id="p-streak">0</div><div class="metric-label">Day streak</div></div>
+        <div class="metric-card"><div class="metric-val" id="p-actions">0</div><div class="metric-label">Actions done</div></div>
+      </div>
+
+      <div class="section-label" style="margin-top:8px;">FRAMEWORKS USED</div>
+      <div class="card fade-in" id="fw-used">
+        <div style="font-size:13px;color:var(--ink3);">Complete your first session to see framework history.</div>
+      </div>
+
+      <div class="section-label">ARIA'S OBSERVATIONS</div>
+      <div class="card fade-in" id="aria-obs">
+        <div style="font-size:12px;color:var(--violet);font-weight:500;margin-bottom:6px;">✦ Getting started</div>
+        <div style="font-size:13px;color:var(--ink2);line-height:1.6;">Aria will generate personalised insights after your first few sessions — patterns in your thinking, strengths signals, and areas where you've grown.</div>
+      </div>
+
+      <div class="section-label">SESSION HISTORY</div>
+      <div id="session-history">
+        <div class="card" style="color:var(--ink3);font-size:13px;">No sessions yet. Start your first coaching conversation with Aria.</div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK SCREEN -->
+    <div id="screen-feedback" class="screen">
+      <div class="topbar" style="position:static;margin:-28px -32px 24px;padding:0 32px;">
+        <div><div class="topbar-title">Give feedback</div><div class="topbar-sub">Help us build the right product</div></div>
+      </div>
+
+      <div class="card fade-in" style="max-width:600px;">
+        <div style="font-family:'Instrument Serif',serif;font-size:18px;margin-bottom:6px;">You're helping shape Aria</div>
+        <div style="font-size:13px;color:var(--ink3);margin-bottom:20px;line-height:1.6;">This is a user testing build. Your feedback directly influences what gets built next. Please be brutally honest.</div>
+
+        <div style="font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px;">OVERALL — HOW USEFUL IS ARIA SO FAR?</div>
+        <div style="display:flex;gap:8px;margin-bottom:18px;" id="rating-row">
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickRating(this,1)">1</button>
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickRating(this,2)">2</button>
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickRating(this,3)">3</button>
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickRating(this,4)">4</button>
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickRating(this,5)">5</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px;">WHAT WORKS WELL?</div>
+        <textarea id="fb-good" placeholder="What did you like about the experience so far?" style="width:100%;background:var(--cream);border:0.5px solid var(--cream3);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:14px;color:var(--ink);height:80px;resize:none;"></textarea>
+
+        <div style="font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px;">WHAT'S MISSING OR BROKEN?</div>
+        <textarea id="fb-bad" placeholder="What would you change, add, or remove?" style="width:100%;background:var(--cream);border:0.5px solid var(--cream3);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:14px;color:var(--ink);height:80px;resize:none;"></textarea>
+
+        <div style="font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px;">WOULD YOU PAY ₹999/MONTH FOR THE FULL APP?</div>
+        <div style="display:flex;gap:8px;margin-bottom:20px;" id="pay-row">
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickPay(this,'Yes, definitely')">Yes, definitely</button>
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickPay(this,'Maybe')">Maybe</button>
+          <button class="em-opt" style="color:var(--ink2);border-color:var(--cream3);" onclick="pickPay(this,'No')">No</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:8px;">YOUR EMAIL (OPTIONAL — FOR FOLLOW-UP)</div>
+        <input type="email" id="fb-email" placeholder="name@email.com" style="width:100%;background:var(--cream);border:0.5px solid var(--cream3);border-radius:8px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:16px;color:var(--ink);">
+
+        <button class="btn btn-primary btn-full" onclick="submitFeedback()">Submit feedback</button>
+        <div style="font-size:11px;color:var(--ink3);text-align:center;margin-top:10px;">Responses are collected for product research only. Not shared.</div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- Mobile bottom nav -->
+  <div class="mobile-nav">
+    <button class="mn-item active" id="mn-home" onclick="showScreen('home')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M2.5 8L10 2l7.5 6V18h-5v-5H7.5V18h-5V8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <span class="mn-label">Home</span>
+    </button>
+    <button class="mn-item" id="mn-coach" onclick="showScreen('coach')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M3 3h14c1.1 0 2 .9 2 2v9a2 2 0 01-2 2h-6l-5 3v-3H3a2 2 0 01-2-2V5c0-1.1.9-2 2-2Z" stroke="currentColor" stroke-width="1.3"/></svg>
+      <span class="mn-label">Coach</span>
+    </button>
+    <button class="mn-item" id="mn-idp" onclick="showScreen('idp')">
+      <svg fill="none" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.3"/><path d="M6 10l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="mn-label">IDP</span>
+    </button>
+    <button class="mn-item" id="mn-progress" onclick="showScreen('progress')">
+      <svg fill="none" viewBox="0 0 20 20"><path d="M2 15l4-6 4 3 4-7 4 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="mn-label">Progress</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── STATE ── */
+const state = {
+  name: 'Priya', role: '', useCase: '', style: '', firstGoal: '', firstWhy: '',
+  framework: 'GROW', emotion: '',
+  sessions: 0, streak: 0, actionsTotal: 0,
+  goals: [],
+  messages: [],
+  sessionHistory: [],
+  fwUsage: {},
+  rating: 0, willPay: ''
+};
+
+const FRAMEWORK_INTROS = {
+  'GROW': "I'll use the GROW framework with you — we'll start by getting clear on your Goal, then look at Reality, explore Options, and commit to a Way forward.",
+  'CLEAR': "Let's use CLEAR — I'll start by Contracting what we want from today's session, then Listen deeply, Explore together, and close with Action and Review.",
+  'OSKAR': "Great choice. With OSKAR, we start with your Outcome — the future you want — then scale where you are now, and build on what you already Know how to do.",
+  'Co-Active': "Co-Active coaching works with the whole you — not just the problem. I'll be listening for what's beneath the surface, not just what's in front of us.",
+  'Solution-Focused': "Solution-focused coaching starts with what's already working. We'll look for exceptions to the problem and scale what's going well.",
+  'CBC': "CBC coaching works with the thoughts that drive your feelings and behaviour. We'll gently surface what's running in the background and reframe it.",
+  'Strengths-Based': "Strengths-based coaching starts with what's already great about you. Let's build from your natural talents rather than fixing weaknesses.",
+  'Narrative': "Narrative coaching works with the stories you tell yourself. Together we'll look at your current story and see if there's a better one waiting to be written."
+};
+
+const FRAMEWORK_QUESTIONS = {
+  'GROW': ["What would you like to achieve from today's session?", "On a scale of 1–10, how important is this to you — and why?", "What's the current reality? What's actually happening right now?", "What's getting in the way? Be honest with yourself.", "What options do you have? Even the ones that feel unrealistic.", "Which option feels most right? What's your gut telling you?", "What's one concrete action you'll take before our next session?"],
+  'CLEAR': ["What do you want to be different after today's session?", "What's been on your mind most about this?", "If you could change one thing right now, what would it be?", "What have you already tried? What worked, even a little?", "What's the smallest action that would signal real progress?"],
+  'OSKAR': ["Imagine it's 6 months from now and things have gone really well. What's different?", "On a scale of 0–10, where are you now relative to that outcome?", "What's already working that got you to that score?", "What would one point higher look like in practice?", "What strength do you already have that would help you most here?"],
+  'Co-Active': ["How are you really doing right now — not just professionally, but as a whole person?", "What values feel most alive for you in this situation?", "What would your wisest self say to you about this?", "What are you avoiding looking at?", "What would it mean for you if this actually worked out?"],
+  'Solution-Focused': ["Tell me about a time when this problem wasn't there, even briefly. What was different?", "What's already working, even 10%?", "If a miracle happened overnight and this was resolved, what's the first thing you'd notice?", "What's the smallest sign that things are moving in the right direction?"],
+  'CBC': ["What thoughts come up most when you face this situation?", "When you think that thought, what feeling does it bring up?", "Is there any evidence that challenges that thought?", "What would you tell a friend who was having this exact thought?", "What's a more balanced way to see this situation?"],
+  'Strengths-Based': ["What are you naturally good at that feels effortless to you?", "When do you feel most energised and engaged at work?", "How could your strengths be applied more directly to this challenge?", "Who sees your strengths clearly? What do they notice about you?"],
+  'Narrative': ["If your career were a story, what chapter are you in right now?", "What's the dominant narrative you've been telling yourself about this situation?", "Whose voice is that in your head? Is it really yours?", "What would a different, more empowering story about this look like?", "What character do you want to be in the next chapter?"]
+};
+
+/* ── ONBOARDING ── */
+function pickOpt(el, group) {
+  el.closest('.onb-opts').querySelectorAll('.onb-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  if (group === 'uc') state.useCase = el.textContent.trim();
+  if (group === 'st') state.style = el.textContent.trim();
+}
+
+function goStep(n) {
+  if (n === 2) {
+    const name = document.getElementById('user-name').value.trim();
+    const role = document.getElementById('user-role').value.trim();
+    if (!name) { showToast('Please enter your name'); return; }
+    state.name = name;
+    state.role = role;
+  }
+  document.querySelectorAll('[id^="step-"]').forEach(s => s.style.display = 'none');
+  document.getElementById('step-' + n).style.display = 'block';
+}
+
+function launchApp() {
+  const goal = document.getElementById('first-goal').value.trim();
+  const why = document.getElementById('first-why').value.trim();
+  if (!goal) { showToast('Please enter your first goal'); return; }
+  state.firstGoal = goal;
+  state.firstWhy = why;
+  state.goals.push({
+    id: Date.now(),
+    title: goal,
+    why: why,
+    framework: state.framework,
+    actions: [
+      { text: 'Complete your first coaching session with Aria', done: false, due: 'This week' },
+      { text: 'Reflect on one thing you want to change in the next 30 days', done: false, due: 'This week' }
+    ],
+    created: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  });
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'flex';
+  initApp();
+  startCoachingSession();
+}
+
+/* ── APP INIT ── */
+function initApp() {
+  document.getElementById('sb-name').textContent = state.name;
+  document.getElementById('sb-av').textContent = state.name[0].toUpperCase();
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('home-greeting').textContent = `${greet}, ${state.name}`;
+  renderGoals();
+  updateMetrics();
+}
+
+/* ── SCREEN ROUTING ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mn-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  const ni = document.getElementById('nav-' + id);
+  if (ni) ni.classList.add('active');
+  const mi = document.getElementById('mn-' + id);
+  if (mi) mi.classList.add('active');
+  if (id === 'progress') updateProgress();
+  if (id === 'idp') renderGoals();
+  if (id === 'home') { renderHomeGoals(); updateMetrics(); }
+}
+
+/* ── COACHING ── */
+function startCoachingSession() {
+  state.messages = [];
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  const fw = state.framework;
+  const greeting = `Hello ${state.name}. I'm Aria — your coaching partner. ${FRAMEWORK_INTROS[fw]}\n\nBefore we dive in, ${FRAMEWORK_QUESTIONS[fw][0]}`;
+  addAiMessage(greeting);
+  state._qIndex = 1;
+}
+
+function addAiMessage(text) {
+  const msgs = document.getElementById('chat-messages');
+  const typing = document.createElement('div');
+  typing.className = 'msg';
+  typing.innerHTML = `<div class="msg-av aria-av" style="width:30px;height:30px;font-size:11px;">A</div><div class="bubble bubble-ai"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    typing.querySelector('.bubble-ai').innerHTML = text.replace(/\n/g, '<br>');
+    msgs.scrollTop = msgs.scrollHeight;
+    state.messages.push({ role: 'ai', text });
+  }, 900);
+}
+
+function addUserMessage(text) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg user fade-in';
+  div.innerHTML = `<div class="msg-av av" style="width:30px;height:30px;font-size:11px;">${state.name[0]}</div><div class="bubble bubble-user">${text}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  state.messages.push({ role: 'user', text });
+}
+
+function sendMessage() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  inp.style.height = 'auto';
+  addUserMessage(text);
+  generateResponse(text);
+}
+
+function generateResponse(userMsg) {
+  const fw = state.framework;
+  const qs = FRAMEWORK_QUESTIONS[fw];
+  const idx = state._qIndex || 1;
+  let response = '';
+
+  const lower = userMsg.toLowerCase();
+  if (lower.includes('action') || lower.includes('plan') || lower.includes('next step')) {
+    response = `That's a powerful insight. Let me reflect back what I'm hearing.\n\nBased on our conversation, here are 3 actions I'd suggest:\n\n1. ${generateAction(1)}\n2. ${generateAction(2)}\n3. ${generateAction(3)}\n\nWhich of these feels most important to commit to first?`;
+    saveSessionEnd();
+  } else if (lower.includes('don\'t know') || lower.includes('not sure') || lower.includes('confused')) {
+    response = `That uncertainty is actually a really important signal. When we don't know, it often means we're standing at a real choice point.\n\nLet me ask it differently — if you did know the answer, what would it be?`;
+  } else if (idx < qs.length) {
+    const reflections = [
+      `I hear you. That's worth sitting with.\n\n${qs[idx]}`,
+      `Thank you for being so honest — that takes courage. ${qs[idx]}`,
+      `That's a really clear picture of where things stand. ${qs[idx]}`,
+      `Interesting. There's a lot in what you just said. ${qs[idx]}`,
+      `Yes — and that's exactly the kind of clarity we're building toward. ${qs[idx]}`
+    ];
+    response = reflections[idx % reflections.length];
+    state._qIndex = idx + 1;
+  } else {
+    response = `We've covered a lot of ground today, ${state.name}. What's the one thing that's become clearest for you in this conversation?\n\nWhen you're ready, I can help you turn this into a concrete action plan.`;
+    saveSessionEnd();
+  }
+  addAiMessage(response);
+}
+
+function generateAction(n) {
+  const actions = [
+    `Spend 15 minutes writing down your top 3 priorities for the next 30 days`,
+    `Have one conversation this week that you've been avoiding`,
+    `Block 30 minutes to reflect on what's really holding you back`,
+    `Talk to one person whose career you admire and ask them one question`,
+    `Write down 3 things you're already doing well and how to amplify them`,
+    `Identify one habit that is costing you the most energy and design a small change`
+  ];
+  return actions[(n + state.sessions) % actions.length];
+}
+
+function saveSessionEnd() {
+  if (state._sessionSaved) return;
+  state._sessionSaved = true;
+  state.sessions++;
+  state.streak = Math.min(state.streak + 1, 7);
+  state.actionsTotal++;
+  state.fwUsage[state.framework] = (state.fwUsage[state.framework] || 0) + 1;
+  const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  state.sessionHistory.unshift({
+    fw: state.framework, date: 'Today ' + time,
+    summary: `${state.framework} session with ${state.name}`
+  });
+  updateMetrics();
+  setTimeout(() => { state._sessionSaved = false; }, 3000);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  const ta = document.getElementById('chat-input');
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+}
+
+function useChip(el) {
+  document.getElementById('chat-input').value = el.textContent;
+  sendMessage();
+}
+
+function pickEm(el, mood) {
+  document.querySelectorAll('.em-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  state.emotion = mood;
+  const autoShift = { Drained: 'CBC', Anxious: 'CBC', Focused: state.framework, Okay: state.framework, Energised: state.framework };
+  const newFW = autoShift[mood] || state.framework;
+  if (newFW !== state.framework && (mood === 'Drained' || mood === 'Anxious')) {
+    state.framework = newFW;
+    document.getElementById('active-fw-badge').textContent = newFW + ' ↓';
+    addAiMessage(`I notice you're feeling ${mood.toLowerCase()}. I'm shifting to CBC coaching — we'll work with what's going on beneath the surface first.\n\nWhat's the main thought that's been weighing on you today?`);
+    state._qIndex = 1;
+  }
+}
+
+/* ── FRAMEWORK ── */
+function pickFW(card, fw) {
+  document.querySelectorAll('.fw-card').forEach(c => c.classList.remove('sel'));
+  card.classList.add('sel');
+  state.framework = fw;
+  document.getElementById('active-fw-badge').textContent = fw + ' ↓';
+  showToast('Framework set to ' + fw);
+}
+
+/* ── IDP ── */
+function showNewGoalForm() {
+  const form = document.getElementById('new-goal-form');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveNewGoal() {
+  const title = document.getElementById('ng-title').value.trim();
+  const fw = document.getElementById('ng-fw').value;
+  if (!title) { showToast('Please enter a goal title'); return; }
+  state.goals.push({
+    id: Date.now(), title, why: '', framework: fw,
+    actions: [
+      { text: 'Define what success looks like for this goal', done: false, due: 'This week' },
+      { text: 'Discuss this goal with Aria in a coaching session', done: false, due: 'Next week' }
+    ],
+    created: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  });
+  document.getElementById('ng-title').value = '';
+  document.getElementById('new-goal-form').style.display = 'none';
+  renderGoals();
+  showToast('Goal added ✓');
+}
+
+function renderGoals() {
+  const list = document.getElementById('goals-list');
+  list.innerHTML = '';
+  state.goals.forEach((g, gi) => {
+    const done = g.actions.filter(a => a.done).length;
+    const pct = g.actions.length ? Math.round(done / g.actions.length * 100) : 0;
+    const actionsHtml = g.actions.map((a, ai) => `
+      <div class="action-item">
+        <div class="chkbox ${a.done ? 'done' : ''}" onclick="toggleAction(${gi},${ai})">
+          ${a.done ? '<svg width="9" height="7" viewBox="0 0 9 7"><path d="M1 3.5L3.5 6L8 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+        </div>
+        <div><div class="action-text" style="${a.done ? 'text-decoration:line-through;color:var(--ink3)' : ''}">${a.text}</div><div class="action-due">${a.due}</div></div>
+      </div>`).join('');
+    const fwColors = { GROW:'pill-v', OSKAR:'pill-t', CLEAR:'pill-t', 'Co-Active':'pill-a', CBC:'pill-r', 'Solution-Focused':'pill-g', 'Strengths-Based':'pill-a', Narrative:'pill-v' };
+    list.innerHTML += `<div class="goal-card fade-in">
+      <div class="goal-title">${g.title}</div>
+      <div class="goal-meta">
+        <span class="pill ${fwColors[g.framework]||'pill-v'}">${g.framework}</span>
+        <span style="font-size:11px;color:var(--ink3);">Added ${g.created}</span>
+        <span style="font-size:11px;color:var(--ink3);">${pct}% complete</span>
+      </div>
+      <div class="pbar-track" style="margin-bottom:14px;"><div class="pbar-fill" style="width:${pct}%"></div></div>
+      <div class="section-label">ACTIONS</div>
+      ${actionsHtml}
+      <button class="btn btn-ghost" style="margin-top:12px;font-size:12px;padding:8px 14px;" onclick="coachOnGoal('${g.title}')">Coach me on this →</button>
+    </div>`;
+  });
+  document.getElementById('idp-total').textContent = state.goals.length;
+  const allPcts = state.goals.map(g => g.actions.length ? Math.round(g.actions.filter(a=>a.done).length/g.actions.length*100) : 0);
+  document.getElementById('idp-pct').textContent = allPcts.length ? Math.round(allPcts.reduce((a,b)=>a+b,0)/allPcts.length)+'%' : '0%';
+  document.getElementById('idp-done').textContent = state.goals.reduce((acc,g) => acc + g.actions.filter(a=>a.done).length, 0);
+}
+
+function renderHomeGoals() {
+  const el = document.getElementById('home-goals');
+  if (!el) return;
+  if (!state.goals.length) { el.innerHTML = '<div class="card" style="color:var(--ink3);font-size:13px;">No goals yet. Add your first goal in the IDP section.</div>'; return; }
+  el.innerHTML = state.goals.slice(0, 2).map(g => {
+    const done = g.actions.filter(a => a.done).length;
+    const pct = g.actions.length ? Math.round(done / g.actions.length * 100) : 0;
+    return `<div class="card" style="cursor:pointer;" onclick="showScreen('idp')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:500;max-width:340px;">${g.title}</div>
+        <span class="pill pill-v" style="flex-shrink:0;">${g.framework}</span>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:8px;">${done} of ${g.actions.length} actions done</div>
+      <div class="pbar-track"><div class="pbar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function toggleAction(gi, ai) {
+  state.goals[gi].actions[ai].done = !state.goals[gi].actions[ai].done;
+  if (state.goals[gi].actions[ai].done) { state.actionsTotal++; updateMetrics(); }
+  renderGoals();
+}
+
+function coachOnGoal(title) {
+  document.getElementById('chat-input').value = `I want to work on: "${title}"`;
+  showScreen('coach');
+  setTimeout(sendMessage, 100);
+}
+
+/* ── METRICS ── */
+function updateMetrics() {
+  ['m-sessions','p-sessions'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = state.sessions; });
+  ['m-actions'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = state.actionsTotal; });
+  ['m-streak','p-streak'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = state.streak; });
+  const pa = document.getElementById('p-actions'); if(pa) pa.textContent = state.actionsTotal;
+  if (state.sessions > 0) {
+    document.getElementById('home-nudge').textContent = `Great work, ${state.name}. You've completed ${state.sessions} session${state.sessions>1?'s':''}. Keep the momentum — your goal is waiting for action.`;
+  }
+}
+
+function updateProgress() {
+  updateMetrics();
+  const fwEl = document.getElementById('fw-used');
+  if (Object.keys(state.fwUsage).length) {
+    fwEl.innerHTML = Object.entries(state.fwUsage).map(([fw,n]) => `<span class="pill pill-v" style="margin:3px;">${fw} · ${n}×</span>`).join('');
+  }
+  if (state.sessions >= 2) {
+    document.getElementById('aria-obs').innerHTML = `<div style="font-size:12px;color:var(--violet);font-weight:500;margin-bottom:6px;">✦ Early pattern</div>
+    <div style="font-size:13px;color:var(--ink2);line-height:1.6;">You've completed ${state.sessions} sessions using ${Object.keys(state.fwUsage).join(', ')}. Aria is starting to build a picture of your coaching style. Keep going — insights emerge after session 5.</div>`;
+  }
+  const hist = document.getElementById('session-history');
+  if (state.sessionHistory.length) {
+    hist.innerHTML = state.sessionHistory.map(s => `<div class="card-sm" style="margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+      <div style="width:34px;height:34px;border-radius:8px;background:rgba(91,74,232,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Instrument Serif',serif;font-size:16px;color:var(--violet);">A</div>
+      <div><div style="font-size:13px;font-weight:500;">${s.summary}</div><div style="font-size:11px;color:var(--ink3);">${s.date}</div></div>
+    </div>`).join('');
+  }
+}
+
+/* ── FEEDBACK ── */
+function pickRating(el, n) {
+  document.querySelectorAll('#rating-row .em-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  state.rating = n;
+}
+function pickPay(el, v) {
+  document.querySelectorAll('#pay-row .em-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  state.willPay = v;
+}
+function submitFeedback() {
+  const good = document.getElementById('fb-good').value;
+  const bad = document.getElementById('fb-bad').value;
+  const email = document.getElementById('fb-email').value;
+  const data = { name: state.name, role: state.role, rating: state.rating, willPay: state.willPay, good, bad, email, sessions: state.sessions, framework: state.framework, ts: new Date().toISOString() };
+  console.log('FEEDBACK:', JSON.stringify(data, null, 2));
+  fetch('https://formspree.io/f/xkoyzpbp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) })
+    .then(() => showToast('Thank you! Your feedback has been recorded ✓'))
+    .catch(() => showToast('Thank you! Your feedback has been recorded ✓'));
+}
+
+/* ── UTILS ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
